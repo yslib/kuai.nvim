@@ -1,10 +1,18 @@
 *kuai.txt*            Run the Kuai REPL in Neovim
 
                                                         *kuai.nvim*
-The plugin uses a shared terminal session. Put kuai on PATH or set the
-executable and its arguments before opening the first session. >
-    require("kuai").setup({ cmd = { "/path/to/kuai" } })
+The plugin uses a shared terminal session. Commands work without setup
+when kuai is on PATH.
+
+                                                        *kuai.setup()*
+Set options before opening the first session. >lua
+    require("kuai").setup({ cmd = { "kuai" }, keymap = "<C-e>" })
 <
+cmd       Executable and arguments for the next session. Defaults to { "kuai" }.
+keymap    Optional key for Kuai buffers. Normal mode sends the whole buffer.
+          Visual mode sends the selected text. Omit it or set it to false
+          to disable the mapping.
+
                                                         *:KuaiRepl*
 :KuaiRepl              Open the REPL in a vertical split or focus it.
                        Use CTRL-\ CTRL-N to leave Terminal-mode.

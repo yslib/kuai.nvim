@@ -3,10 +3,6 @@ local M = {}
 local cmd = { "kuai" }
 local session
 
-function M.setup(opts)
-    cmd = opts and opts.cmd or { "kuai" }
-end
-
 local function show(buf)
     local win = vim.fn.bufwinid(buf)
     if win == -1 then
@@ -98,6 +94,55 @@ function M.send_selection()
     })
     vim.cmd("normal! \27")
     M.send(lines)
+end
+
+local function send_code()
+    if vim.fn.mode() == "n" then
+        vim.cmd.KuaiSendBuffer()
+    else
+        M.send_selection()
+    end
+end
+
+local function update_keymap(buf, key)
+    local previous = vim.b[buf].kuai_repl_key
+    if previous == key then
+        return
+    end
+    if previous then
+        -- Leave mappings replaced by the user or another plugin alone.
+        api.nvim_buf_call(buf, function()
+            for _, mode in ipairs({ "n", "x" }) do
+                if vim.fn.maparg(previous, mode, false, true).callback == send_code then
+                    vim.keymap.del(mode, previous, { buffer = buf })
+                end
+            end
+        end)
+    end
+    if key then
+        vim.keymap.set({ "n", "x" }, key, send_code, { buffer = buf, desc = "Send code to Kuai" })
+    end
+    vim.b[buf].kuai_repl_key = key
+end
+
+function M.setup(opts)
+    opts = opts or {}
+    cmd = opts.cmd or { "kuai" }
+    local group = api.nvim_create_augroup("KuaiRepl", { clear = true })
+    local function configure(buf)
+        update_keymap(buf, vim.bo[buf].filetype == "kuai" and opts.keymap or nil)
+    end
+    if opts.keymap then
+        api.nvim_create_autocmd("FileType", {
+            group = group,
+            callback = function(ev) configure(ev.buf) end,
+        })
+    end
+    for _, buf in ipairs(api.nvim_list_bufs()) do
+        if api.nvim_buf_is_loaded(buf) then
+            configure(buf)
+        end
+    end
 end
 
 return M

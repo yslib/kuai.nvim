@@ -2,6 +2,7 @@
 local api = vim.api
 vim.opt.runtimepath:prepend(vim.fn.getcwd())
 vim.cmd("runtime plugin/kuai.lua")
+vim.cmd("filetype on")
 local tmp = vim.fn.tempname()
 vim.fn.mkdir(tmp, "p")
 vim.fn.chdir(tmp)
@@ -23,13 +24,34 @@ local function expect(value)
     assert(ok, vim.inspect(output))
 end
 
+vim.cmd("edit sample.ku")
 local source = api.nvim_get_current_buf()
 local function set(lines)
     api.nvim_buf_set_lines(source, 0, -1, false, lines)
 end
 
+local function press(key)
+    api.nvim_feedkeys(api.nvim_replace_termcodes(key, true, false, true), "mx", false)
+end
+
+local function mapped(key, mode)
+    return vim.fn.maparg(key, mode, false, true).buffer == 1
+end
+
+local kuai = require("kuai")
+assert(vim.bo.filetype == "kuai")
+assert(not mapped("<C-e>", "n"))
+kuai.setup({ keymap = "<C-e>" })
+assert(mapped("<C-e>", "n") and mapped("<C-e>", "x"))
+kuai.setup({ keymap = "<F6>" })
+assert(not mapped("<C-e>", "n") and not mapped("<C-e>", "x"))
+vim.bo.filetype = "text"
+assert(not mapped("<F6>", "n") and not mapped("<F6>", "x"))
+vim.bo.filetype = "kuai"
+assert(mapped("<F6>", "n") and mapped("<F6>", "x"))
+
 set({ '@extern("sys_print") func print(x:Any);', 'let x = 13;', 'print(x * 7);' })
-vim.cmd("KuaiSendBuffer")
+press("<F6>")
 expect("91")
 assert(api.nvim_get_current_buf() == source)
 local first = terminal()
@@ -56,8 +78,11 @@ expect("92")
 
 set({ 'xx @extern("sys_print") func log(x:Any); log(18 * 5); yy' })
 vim.cmd("normal! gg03lv$3h")
-require("kuai").send_selection()
+press("<F6>")
 expect("90")
 vim.cmd("KuaiStop")
 assert(not terminal())
-print("Kuai REPL open, hide, reuse, restart, stop, buffer, range, line and selection passed")
+vim.keymap.set("n", "<F6>", "<Nop>", { buffer = true })
+kuai.setup({ keymap = false })
+assert(vim.fn.maparg("<F6>", "n") == "<Nop>" and not mapped("<F6>", "x"))
+print("Kuai REPL commands, buffer and selection keymaps passed")

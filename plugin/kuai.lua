@@ -3,6 +3,8 @@ if vim.g.loaded_kuai then
 end
 vim.g.loaded_kuai = true
 
+vim.filetype.add({ extension = { ku = "kuai" } })
+
 local command = vim.api.nvim_create_user_command
 
 command("KuaiRepl", function() require("kuai").open() end, { desc = "Open the Kuai REPL" })

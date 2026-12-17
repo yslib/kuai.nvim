@@ -9,9 +9,13 @@ With Neovim 0.12+ and `vim.pack`:
 
 ```lua
 vim.pack.add({ "https://github.com/yslib/kuai.nvim" })
+require("kuai").setup({ keymap = "<C-e>" })
 ```
 
-To use a different executable, call `require("kuai").setup({ cmd = { "/path/to/kuai" } })`.
+Setup is optional. Set `keymap` to send the whole buffer in Normal mode and
+the exact selection in Visual mode. The mapping applies only to Kuai buffers.
+Omit `keymap` or set it to `false` to keep the commands without a mapping.
+Use `cmd = { "/path/to/kuai" }` in the same options table to change the executable.
 
 ## Usage
 
@@ -25,12 +29,6 @@ To use a different executable, call `require("kuai").setup({ cmd = { "/path/to/k
 | `:KuaiStop` | Stop the session |
 
 Sending opens the REPL automatically and keeps focus in the source window.
-For optional buffer-local mappings, add this to `after/ftplugin/kuai.lua`:
-
-```lua
-vim.keymap.set("n", "<C-e>", "<Cmd>KuaiSendBuffer<CR>", { buffer = true })
-vim.keymap.set("x", "<C-e>", require("kuai").send_selection, { buffer = true })
-```
 
 Run `nvim --clean --headless -l tests/repl.lua` from the plugin root to test
 against an installed Kuai executable.
