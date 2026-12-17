@@ -1,0 +1,29 @@
+*kuai.txt*            Run the Kuai REPL in Neovim
+
+                                                        *kuai.nvim*
+The plugin uses a shared terminal session. Put kuai on PATH or set the
+executable and its arguments before opening the first session. >
+    require("kuai").setup({ cmd = { "/path/to/kuai" } })
+<
+                                                        *:KuaiRepl*
+:KuaiRepl              Open the REPL in a vertical split or focus it.
+                       Use CTRL-\ CTRL-N to leave Terminal-mode.
+
+                                                        *:KuaiSend*
+:[range]KuaiSend       Send whole lines as one entry. Defaults to the current
+                       line. Use require("kuai").send_selection() from a
+                       Visual mapping to send only the selected text.
+
+                                                        *:KuaiSendBuffer*
+:KuaiSendBuffer        Send the current buffer including unsaved changes.
+
+                                                        *:KuaiHide*
+:KuaiHide              Hide the terminal in this tab without stopping Kuai.
+
+                                                        *:KuaiRestart*
+:KuaiRestart           Stop the session and open a new REPL.
+
+                                                        *:KuaiStop*
+:KuaiStop              Stop the session and remove its terminal buffer.
+
+vim:tw=78:ts=8:noet:ft=help:norl:
