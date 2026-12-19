@@ -55,6 +55,51 @@ press("<F6>")
 expect("91")
 assert(api.nvim_get_current_buf() == source)
 local first = terminal()
+local job = vim.bo[first].channel
+local function type_in_repl(text)
+    api.nvim_chan_send(job, text)
+end
+
+-- Send a buffer while the cursor is between two digits of a draft.
+type_in_repl("24\27[D")
+expect(">> 24")
+set({ "x + 100" })
+press("<F6>")
+expect("113")
+expect(">> 24")
+type_in_repl("3\r")
+expect("234")
+
+-- A partially typed continuation must survive a separate submission too.
+type_in_repl("let y =\r")
+expect(".. ")
+type_in_repl("12")
+expect(".. 12")
+set({ "x + 101" })
+press("<F6>")
+expect("114")
+expect(".. 12")
+type_in_repl("3;\r")
+expect(".. 123;")
+type_in_repl("y\r")
+expect("123")
+
+-- Ctrl-C discards the draft but leaves the session alive.
+type_in_repl("let x = 999;\3")
+expect(">> ")
+type_in_repl("x\r")
+expect("13")
+
+-- A failed submission also restores the draft and its cursor.
+type_in_repl("x + ")
+expect(">> x + ")
+set({ "missing" })
+press("<F6>")
+expect(">> missing")
+expect(">> x + ")
+type_in_repl("2\r")
+expect("15")
+
 vim.cmd("KuaiHide")
 assert(vim.fn.bufwinid(first) == -1)
 vim.cmd("KuaiRepl")
@@ -82,6 +127,20 @@ press("<F6>")
 expect("90")
 vim.cmd("KuaiStop")
 assert(not terminal())
+
+-- Ctrl-D exits without accepting the text being edited.
+set({ "40 + 2" })
+press("<F6>")
+expect("42")
+local last = terminal()
+local channel = vim.bo[last].channel
+api.nvim_chan_send(channel, "7000 + 654\4")
+assert(vim.fn.jobwait({ channel }, 4000)[1] == 0)
+if api.nvim_buf_is_valid(last) then
+    assert(not vim.tbl_contains(api.nvim_buf_get_lines(last, 0, -1, false), "7654"))
+    api.nvim_buf_delete(last, { force = true })
+end
+
 vim.keymap.set("n", "<F6>", "<Nop>", { buffer = true })
 kuai.setup({ keymap = false })
 assert(vim.fn.maparg("<F6>", "n") == "<Nop>" and not mapped("<F6>", "x"))

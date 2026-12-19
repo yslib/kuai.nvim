@@ -3,6 +3,8 @@
                                                         *kuai.nvim*
 The plugin uses a shared terminal session. Commands work without setup
 when kuai is on PATH.
+Sending preserves the draft and cursor in the terminal. Press CTRL-C to
+cancel the current input or CTRL-D to exit without executing the draft.
 
                                                         *kuai.setup()*
 Set options before opening the first session. >lua

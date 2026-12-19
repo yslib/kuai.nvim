@@ -29,6 +29,8 @@ Use `cmd = { "/path/to/kuai" }` in the same options table to change the executab
 | `:KuaiStop` | Stop the session |
 
 Sending opens the REPL automatically and keeps focus in the source window.
+Kuai restores your terminal draft and cursor after each send. In the terminal,
+press `Ctrl-C` to cancel the current input or `Ctrl-D` to exit without running it.
 
 Run `nvim --clean --headless -l tests/repl.lua` from the plugin root to test
 against an installed Kuai executable.

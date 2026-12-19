@@ -78,8 +78,8 @@ function M.send(lines)
         return
     end
     local repl = ensure_repl()
-    -- Rustyline treats a bracketed paste as a single REPL submission.
-    local input = "\27[200~" .. text .. "\27[201~\r"
+    -- Ctrl-] asks Kuai to save the draft before the terminal inserts the paste.
+    local input = "\29\27[200~" .. text .. "\27[201~\r"
     if repl.pending then
         table.insert(repl.pending, input)
     else
